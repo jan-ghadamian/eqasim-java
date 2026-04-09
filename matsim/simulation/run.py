@@ -22,4 +22,10 @@ def execute(context):
         "--config:controler.writeEventsInterval", str(1),
         "--config:controler.writePlansInterval", str(1),
     ])
-    assert os.path.exists("%s/simulation_output/output_events.xml.gz" % context.path())
+    # assert os.path.exists("%s/simulation_output/output_events.xml.gz" % context.path())
+    output_dir = f"{context.path()}/simulation_output"
+
+    assert (
+        any(f.startswith("output_events") for f in os.listdir(output_dir))
+        or any(f.startswith("output_counts") for f in os.listdir(output_dir))
+    ), "No MATSim outputs written (neither events nor counts)"

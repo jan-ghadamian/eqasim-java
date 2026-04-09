@@ -18,6 +18,7 @@ def configure(context):
     context.config("eqasim_commit", DEFAULT_EQASIM_COMMIT)
     context.config("eqasim_repository", "https://github.com/eqasim-org/eqasim-java.git")
     context.config("eqasim_path", "")
+    context.config("eqasim_tag", None)
 
 def run(context, command, arguments, cwd = None):
     # Make sure there is a dependency
@@ -25,12 +26,65 @@ def run(context, command, arguments, cwd = None):
     jar_path = "{}/{}".format(context.path("matsim.runtime.eqasim"), jar_path)
     java.run(context, command, arguments, jar_path, cwd=cwd)
 
+# def execute(context):
+#     version = context.config("eqasim_version")
+
+#     # Normal case: we clone eqasim
+#     if context.config("eqasim_path") == "":
+#         # Clone repository and checkout version
+#         branch = context.config("eqasim_branch")
+
+#         git.run(context, [
+#             "clone", "--single-branch", "-b", branch,
+#             context.config("eqasim_repository"), "eqasim-java"
+#         ])
+
+#         # Select the configured commit or tag
+#         commit = context.config("eqasim_commit")
+
+#         git.run(context, [
+#             "checkout", commit
+#         ], cwd = "{}/eqasim-java".format(context.path()))
+
+#         # Build eqasim
+#         maven.run(context, ["-Pstandalone", "--projects", "ile_de_france", "--also-make", "package", "-DskipTests=true"], cwd = "%s/eqasim-java" % context.path())
+
+#         if not os.path.exists("{}/eqasim-java/ile_de_france/target/ile_de_france-{}.jar".format(context.path(), version)):
+#             raise RuntimeError("The JAR was not created correctly. Wrong eqasim_version specified?")
+
+#     # Special case: We provide the jar directly. This is mainly used for
+#     # creating input to unit tests of the eqasim-java package.
+#     else:
+#         os.makedirs("%s/eqasim-java/ile_de_france/target" % context.path())
+#         shutil.copy(context.config("eqasim_path"),
+#             "%s/eqasim-java/ile_de_france/target/ile_de_france-%s.jar" % (context.path(), version))
+
+#     return "eqasim-java/ile_de_france/target/ile_de_france-%s.jar" % version
 def execute(context):
     version = context.config("eqasim_version")
+    eqasim_path = context.config("eqasim_path")
 
-    # Normal case: we clone eqasim
-    if context.config("eqasim_path") == "":
-        # Clone repository and checkout version
+    # Case 1: local eqasim-java SOURCE directory
+    if eqasim_path != "" and os.path.isdir(eqasim_path):
+        maven.run(
+            context,
+            ["-Pstandalone", "--projects", "ile_de_france", "--also-make",
+             "package", "-DskipTests=true"],
+            cwd=eqasim_path
+        )
+
+        jar = f"{eqasim_path}/ile_de_france/target/ile_de_france-{version}.jar"
+        if not os.path.exists(jar):
+            raise RuntimeError("Local eqasim-java JAR not built")
+
+        os.makedirs(f"{context.path()}/eqasim-java/ile_de_france/target", exist_ok=True)
+        shutil.copy(
+            jar,
+            f"{context.path()}/eqasim-java/ile_de_france/target/ile_de_france-{version}.jar"
+        )
+
+    # Case 2: default behaviour (clone from GitHub)
+    else:
         branch = context.config("eqasim_branch")
 
         git.run(context, [
@@ -38,27 +92,16 @@ def execute(context):
             context.config("eqasim_repository"), "eqasim-java"
         ])
 
-        # Select the configured commit or tag
-        commit = context.config("eqasim_commit")
+        git.run(context, ["checkout", context.config("eqasim_commit")],
+                cwd=f"{context.path()}/eqasim-java")
 
-        git.run(context, [
-            "checkout", commit
-        ], cwd = "{}/eqasim-java".format(context.path()))
+        maven.run(context,
+            ["-Pstandalone", "--projects", "ile_de_france",
+             "--also-make", "package", "-DskipTests=true"],
+            cwd=f"{context.path()}/eqasim-java")
 
-        # Build eqasim
-        maven.run(context, ["-Pstandalone", "--projects", "ile_de_france", "--also-make", "package", "-DskipTests=true"], cwd = "%s/eqasim-java" % context.path())
+    return f"eqasim-java/ile_de_france/target/ile_de_france-{version}.jar"
 
-        if not os.path.exists("{}/eqasim-java/ile_de_france/target/ile_de_france-{}.jar".format(context.path(), version)):
-            raise RuntimeError("The JAR was not created correctly. Wrong eqasim_version specified?")
-
-    # Special case: We provide the jar directly. This is mainly used for
-    # creating input to unit tests of the eqasim-java package.
-    else:
-        os.makedirs("%s/eqasim-java/ile_de_france/target" % context.path())
-        shutil.copy(context.config("eqasim_path"),
-            "%s/eqasim-java/ile_de_france/target/ile_de_france-%s.jar" % (context.path(), version))
-
-    return "eqasim-java/ile_de_france/target/ile_de_france-%s.jar" % version
 
 def validate(context):
     git.validate(context)

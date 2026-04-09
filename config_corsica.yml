@@ -2,12 +2,13 @@
 ## based on the synpp package
 
 # This is the path to a directory where the pipeline can store temporary data
-working_directory: /path/to/my/cache
+working_directory: C:/Users/ghjan/OneDrive - ETH Zurich/Documents/FUTURES/Eqasim_project/cache2
 
 # This section defines which parts of the pipeline should be run
 run:
   - synthesis.output # To create the output population in the output_path (see below)
   # - matsim.output # Uncomment, if you want to run the full simulation (you'll need Java for that)
+  - matsim.simulation.full_run
 
 # Here the configuraiton of the pipeline starts
 config:
@@ -22,8 +23,8 @@ config:
   random_seed: 1234
 
   # Paths to the input data and where the output should be stored
-  data_path: /path/to/my/data
-  output_path: /path/to/my/output
+  data_path: C:/Users/ghjan/OneDrive - ETH Zurich/Documents/FUTURES/Eqasim_project/data
+  output_path: C:/Users/ghjan/OneDrive - ETH Zurich/Documents/FUTURES/Eqasim_project/output2
   output_prefix: corsica_
 
   # Only interesting if you run the simulation
@@ -39,6 +40,9 @@ config:
   ban_path: ban_corsica
   bdtopo_path: bdtopo_corsica
   matching_minimum_observations: 5
+
+  eqasim_path: C:\Users\ghjan\OneDrive - ETH Zurich\Documents\FUTURES\Eqasim_project\eqasim-java
+  eqasim_version: "2.1.0"
 
   # Uncomment to generate a scenario for eqasim-java unit testing
   # write_jar: false
