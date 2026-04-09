@@ -11,19 +11,38 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 
 public class EqasimComponentsModule extends AbstractModule {
-	@Override
-	public void install() {
-		bind(MainModeIdentifier.class).to(RoutingModeMainModeIdentifier.class);
 
-		// OnlyTimeDependentTravelDisutilityFactory
-		addTravelDisutilityFactoryBinding(TransportMode.car).to(EqasimTravelDisutilityFactory.class);
-		addTravelDisutilityFactoryBinding("car_passenger").to(EqasimTravelDisutilityFactory.class);
+    // ✅ DEFINITIVE PROOF: runs once when the class is loaded
+    static {
+        System.out.println(
+            "### SUCCESS: LOCAL EQASIM-JAVA IS BEING USED ###\n" +
+            "### Loaded from: " +
+            EqasimComponentsModule.class
+                .getProtectionDomain()
+                .getCodeSource()
+                .getLocation() +
+            " ###"
+        );
+    }
 
-	}
+    public EqasimComponentsModule() {
+        // constructor intentionally empty
+    }
 
-	@Provides
-	@Singleton
-	EqasimTravelDisutilityFactory providePolicyTravelDisutilityFactory(RoutingPenalty linkPenalty) {
-		return new EqasimTravelDisutilityFactory(linkPenalty);
-	}
+    @Override
+    public void install() {
+        bind(MainModeIdentifier.class).to(RoutingModeMainModeIdentifier.class);
+
+        addTravelDisutilityFactoryBinding(TransportMode.car)
+                .to(EqasimTravelDisutilityFactory.class);
+        addTravelDisutilityFactoryBinding("car_passenger")
+                .to(EqasimTravelDisutilityFactory.class);
+    }
+
+    @Provides
+    @Singleton
+    EqasimTravelDisutilityFactory providePolicyTravelDisutilityFactory(
+            RoutingPenalty linkPenalty) {
+        return new EqasimTravelDisutilityFactory(linkPenalty);
+    }
 }
