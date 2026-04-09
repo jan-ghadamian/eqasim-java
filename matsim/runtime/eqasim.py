@@ -7,6 +7,11 @@ import matsim.runtime.maven as maven
 DEFAULT_EQASIM_VERSION = "2.0.0"
 DEFAULT_EQASIM_BRANCH = "develop"
 DEFAULT_EQASIM_COMMIT = "1995b11"
+DEFAULT_EQASIM_REPOSITORY = "https://github.com/eqasim-org/eqasim-java.git"
+# DEFAULT_EQASIM_VERSION = "2.0.0"
+# DEFAULT_EQASIM_BRANCH = "change_modalPreferences"
+# DEFAULT_EQASIM_COMMIT = "2d86c23"
+# DEFAULT_EQASIM_REPOSITORY = "https://github.com/Fujuro/eqasim-java.git"
 
 def configure(context):
     git.configure(context)
@@ -16,7 +21,7 @@ def configure(context):
     context.config("eqasim_version", DEFAULT_EQASIM_VERSION)
     context.config("eqasim_branch", DEFAULT_EQASIM_BRANCH)
     context.config("eqasim_commit", DEFAULT_EQASIM_COMMIT)
-    context.config("eqasim_repository", "https://github.com/eqasim-org/eqasim-java.git")
+    context.config("eqasim_repository", DEFAULT_EQASIM_REPOSITORY)
     context.config("eqasim_path", "")
 
 def run(context, command, arguments, cwd = None):
