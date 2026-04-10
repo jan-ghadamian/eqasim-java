@@ -11,6 +11,23 @@ import com.google.inject.Provides;
 import com.google.inject.Singleton;
 
 public class EqasimComponentsModule extends AbstractModule {
+	
+    static {
+        System.out.println(
+            "### SUCCESS: LOCAL EQASIM-JAVA IS BEING USED ###\n" +
+            "### Loaded from: " +
+            EqasimComponentsModule.class
+                .getProtectionDomain()
+                .getCodeSource()
+                .getLocation() +
+            " ###"
+        );
+    }
+
+    public EqasimComponentsModule() {
+        // constructor intentionally empty
+    }
+
 	@Override
 	public void install() {
 		bind(MainModeIdentifier.class).to(RoutingModeMainModeIdentifier.class);
