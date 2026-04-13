@@ -24,7 +24,8 @@ public class IDFModeParameters extends ModeParameters {
 		parameters.referenceEuclideanDistance_km = 40.0;
 
 		// Car
-		parameters.car.alpha_u = 1.35;
+		// parameters.car.alpha_u = 1.35;
+		parameters.car.alpha_u = -2.0;
 		parameters.car.betaTravelTime_u_min = -0.06;
 
 		parameters.car.additionalAccessEgressWalkTime_min = 4.0;
@@ -41,7 +42,8 @@ public class IDFModeParameters extends ModeParameters {
 		parameters.pt.betaAccessEgressTime_u_min = -0.0804;
 
 		// Bike
-		parameters.bike.alpha_u = -2.0;
+		// parameters.bike.alpha_u = -2.0;
+		parameters.bike.alpha_u = 2.0;
 		parameters.bike.betaTravelTime_u_min = -0.05;
 		parameters.bike.betaAgeOver18_u_a = -0.0496;
 
